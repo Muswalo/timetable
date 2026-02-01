@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UNZA Economics | Term I Timetable</title>
+    
+    <!-- PWA Meta Tags -->
+    <meta name="theme-color" content="#0a0e27">
+    <meta name="description" content="University of Zambia - Third Year Economics Timetable">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="manifest" href="manifest.json">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@300;400;600;700&family=DM+Mono:wght@400;500&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --secondary: #c7a961;
+            --accent: #ef4444;
+            --dark: #0a0e27;
+            --light: #f8f9fa;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Crimson Pro', serif;
+            background: linear-gradient(135deg, #0a0e27 0%, #1a1f3a 50%, #0a0e27 100%);
+            min-height: 100vh;
+            color: var(--light);
+            overflow-x: hidden;
+        }
+        
+        .mono {
+            font-family: 'DM Mono', monospace;
+        }
+        
+        .display {
+            font-family: 'Playfair Display', serif;
+        }
+        
+        /* Animated background gradient */
+        .bg-animated {
+            background: linear-gradient(135deg, #0a0e27 0%, #1a1f3a 50%, #0a0e27 100%);
+            background-size: 200% 200%;
+            animation: gradientShift 15s ease infinite;
+        }
+        
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        /* Header animations */
+        .header-fade-in {
+            animation: fadeInDown 1s ease-out;
+        }
+        
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        /* Card animations */
+        .card-appear {
+            animation: cardAppear 0.6s ease-out backwards;
+        }
+        
+        @keyframes cardAppear {
+            from {
+                opacity: 0;
+                transform: translateY(20px) scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+        
+        /* Time slot styles */
+        .time-slot {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .time-slot::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, transparent 0%, rgba(199, 169, 97, 0.1) 100%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .time-slot:hover::before {
+            opacity: 1;
+        }
+        
+        .time-slot:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(199, 169, 97, 0.3);
+        }
+        
+        /* Active/Current class highlighting */
+        .current-class {
+            background: linear-gradient(135deg, #c7a961 0%, #d4b975 100%) !important;
+            color: var(--dark) !important;
+            transform: scale(1.02);
+            box-shadow: 0 15px 40px rgba(199, 169, 97, 0.5);
+            animation: pulse 2s ease-in-out infinite;
+        }
+        
+        .current-class .course-code,
+        .current-class .course-name,
+        .current-class .course-location,
+        .current-class .course-time {
+            color: var(--dark) !important;
+        }
+        
+        @keyframes pulse {
+            0%, 100% {
+                box-shadow: 0 15px 40px rgba(199, 169, 97, 0.5);
+            }
+            50% {
+                box-shadow: 0 20px 50px rgba(199, 169, 97, 0.7);
+            }
+        }
+        
+        /* Next class indicator */
+        .next-class {
+            background: linear-gradient(135deg, rgba(199, 169, 97, 0.2) 0%, rgba(199, 169, 97, 0.3) 100%) !important;
+            border: 2px solid rgba(199, 169, 97, 0.5);
+        }
+        
+        /* Day indicator */
+        .today {
+            background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+            box-shadow: 0 10px 30px rgba(37, 99, 235, 0.4);
+        }
+        
+        /* Course color coding */
+        .course-ecn3115 { border-left: 4px solid #3b82f6; }
+        .course-ecn3311 { border-left: 4px solid #10b981; }
+        .course-mat3601 { border-left: 4px solid #f59e0b; }
+        
+        /* Glass morphism effect */
+        .glass {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        /* Clock styles */
+        .live-clock {
+            font-variant-numeric: tabular-nums;
+            letter-spacing: 0.05em;
+        }
+        
+        /* Empty slot styling */
+        .empty-slot {
+            opacity: 0.3;
+            background: rgba(255, 255, 255, 0.02);
+        }
+        
+        /* Scroll animations */
+        .stagger-animation > * {
+            animation: cardAppear 0.6s ease-out backwards;
+        }
+        
+        .stagger-animation > *:nth-child(1) { animation-delay: 0.1s; }
+        .stagger-animation > *:nth-child(2) { animation-delay: 0.2s; }
+        .stagger-animation > *:nth-child(3) { animation-delay: 0.3s; }
+        .stagger-animation > *:nth-child(4) { animation-delay: 0.4s; }
+        .stagger-animation > *:nth-child(5) { animation-delay: 0.5s; }
+        
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .time-slot {
+                margin-bottom: 0.5rem;
+            }
+        }
+        
+        /* Decorative elements */
+        .decorative-line {
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--secondary), transparent);
+            margin: 2rem 0;
+        }
+        
+        /* Status badge */
+        .status-badge {
+            animation: fadeIn 0.5s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+    </style>
+</head>
+<body class="bg-animated">
+    
+    <!-- Header -->
+    <header class="header-fade-in py-8 px-4">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-6">
+                <h1 class="display text-5xl md:text-7xl font-black text-transparent bg-clip-text bg-gradient-to-r from-blue-400 via-purple-400 to-amber-400 mb-4">
+                    UNZA Economics
+                </h1>
+                <p class="text-xl md:text-2xl text-gray-300 mb-2">Third Year | Term I 2026</p>
+                <div class="mono text-sm text-gray-400 mb-4">Department of Economics</div>
+                
+                <!-- Live Clock and Status -->
+                <div class="glass rounded-2xl p-4 max-w-md mx-auto mt-6">
+                    <div class="live-clock mono text-3xl md:text-4xl font-bold text-amber-400 mb-2" id="currentTime">
+                        --:--:--
+                    </div>
+                    <div id="currentStatus" class="status-badge text-sm text-gray-300">
+                        <!-- Status will be inserted here -->
+                    </div>
+                </div>
+            </div>
+            
+            <div class="decorative-line"></div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 pb-20">
+        
+        <!-- Course Legend -->
+        <div class="glass rounded-2xl p-6 mb-8 card-appear">
+            <h3 class="text-xl font-bold mb-4 text-amber-400">Course Legend</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-4 h-4 bg-blue-500 rounded"></div>
+                    <span class="mono text-sm">ECN 3115 - Adv. Microeconomics</span>
+                </div>
+                <div class="flex items-center gap-3">
+                    <div class="w-4 h-4 bg-green-500 rounded"></div>
+                    <span class="mono text-sm">ECN 3311 - Econometrics I</span>
+                </div>
+                <div class="flex items-center gap-3">
+                    <div class="w-4 h-4 bg-amber-500 rounded"></div>
+                    <span class="mono text-sm">MAT 3601 - Math Statistics</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Timetable Grid -->
+        <div class="stagger-animation space-y-6">
+            
+            <!-- Monday -->
+            <div class="glass rounded-2xl p-6" id="day-monday">
+                <h2 class="text-2xl font-bold mb-4 flex items-center gap-3">
+                    <span class="mono text-amber-400">MON</span>
+                    <span class="text-gray-400 text-lg">Monday</span>
+                </h2>
+                <div class="space-y-3">
+                    <div class="time-slot glass rounded-xl p-4 course-ecn3115" data-day="1" data-start="13:00" data-end="15:00">
+                        <div class="flex justify-between items-start mb-2">
+                            <div class="course-code mono text-lg font-bold text-blue-400">ECN 3115</div>
+                            <div class="course-time mono text-sm text-gray-400">13:00 - 15:00</div>
+                        </div>
+                        <div class="course-name text-xl mb-1">Advanced Microeconomic Theory</div>
+                        <div class="course-location mono text-sm text-gray-400">📍 TLC1</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tuesday -->
+            <div class="glass rounded-2xl p-6" id="day-tuesday">
+                <h2 class="text-2xl font-bold mb-4 flex items-center gap-3">
+                    <span class="mono text-amber-400">TUE</span>
+                    <span class="text-gray-400 text-lg">Tuesday</span>
+                </h2>
+                <div class="space-y-3">
+                    <div class="time-slot glass rounded-xl p-4 course-mat3601" data-day="2" data-start="11:00" data-end="13:00">
+                        <div class="flex justify-between items-start mb-2">
+                            <div class="course-code mono text-lg font-bold text-amber-400">MAT 3601</div>
+                            <div class="course-time mono text-sm text-gray-400">11:00 - 13:00</div>
+                        </div>
+                        <div class="course-name text-xl mb-1">Mathematical Statistics</div>
+                        <div class="course-location mono text-sm text-gray-400">📍 NS Department</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Wednesday -->
+            <div class="glass rounded-2xl p-6" id="day-wednesday">
+                <h2 class="text-2xl font-bold mb-4 flex items-center gap-3">
+                    <span class="mono text-amber-400">WED</span>
+                    <span class="text-gray-400 text-lg">Wednesday</span>
+                </h2>
+                <div class="space-y-3">
+                    <div class="time-slot glass rounded-xl p-4 course-ecn3311" data-day="3" data-start="10:00" data-end="12:00">
+                        <div class="flex justify-between items-start mb-2">
+                            <div class="course-code mono text-lg font-bold text-green-400">ECN 3311</div>
+                            <div class="course-time mono text-sm text-gray-400">10:00 - 12:00</div>
+                        </div>
+                        <div class="course-name text-xl mb-1">Econometrics I</div>
+                        <div class="course-location mono text-sm text-gray-400">📍 LT1</div>
+                    </div>
+                    <div class="time-slot glass rounded-xl p-4 course-mat3601" data-day="3" data-start="11:00" data-end="13:00">
+                        <div class="flex justify-between items-start mb-2">
+                            <div class="course-code mono text-lg font-bold text-amber-400">MAT 3601</div>
+                            <div class="course-time mono text-sm text-gray-400">11:00 - 13:00</div>
+                        </div>
+                        <div class="course-name text-xl mb-1">Mathematical Statistics</div>
+                        <div class="course-location mono text-sm text-gray-400">📍 NS Department</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Thursday -->
+            <div class="glass rounded-2xl p-6" id="day-thursday">
+                <h2 class="text-2xl font-bold mb-4 flex items-center gap-3">
+                    <span class="mono text-amber-400">THU</span>
+                    <span class="text-gray-400 text-lg">Thursday</span>
+                </h2>
+                <div class="space-y-3">
+                    <div class="time-slot empty-slot glass rounded-xl p-4">
+                        <div class="text-center text-gray-500 py-4">
+                            <div class="text-2xl mb-2">🎉</div>
+                            <div class="mono">No classes today - Free day!</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Friday -->
+            <div class="glass rounded-2xl p-6" id="day-friday">
+                <h2 class="text-2xl font-bold mb-4 flex items-center gap-3">
+                    <span class="mono text-amber-400">FRI</span>
+                    <span class="text-gray-400 text-lg">Friday</span>
+                </h2>
+                <div class="space-y-3">
+                    <div class="time-slot glass rounded-xl p-4 course-ecn3115" data-day="5" data-start="10:00" data-end="12:00">
+                        <div class="flex justify-between items-start mb-2">
+                            <div class="course-code mono text-lg font-bold text-blue-400">ECN 3115</div>
+                            <div class="course-time mono text-sm text-gray-400">10:00 - 12:00</div>
+                        </div>
+                        <div class="course-name text-xl mb-1">Advanced Microeconomic Theory</div>
+                        <div class="course-location mono text-sm text-gray-400">📍 LT1</div>
+                    </div>
+                    <div class="time-slot glass rounded-xl p-4 course-ecn3311" data-day="5" data-start="15:00" data-end="17:00">
+                        <div class="flex justify-between items-start mb-2">
+                            <div class="course-code mono text-lg font-bold text-green-400">ECN 3311</div>
+                            <div class="course-time mono text-sm text-gray-400">15:00 - 17:00</div>
+                        </div>
+                        <div class="course-name text-xl mb-1">Econometrics I</div>
+                        <div class="course-location mono text-sm text-gray-400">📍 LT2</div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Weekly Summary -->
+        <div class="glass rounded-2xl p-6 mt-8 card-appear" style="animation-delay: 0.6s;">
+            <h3 class="text-xl font-bold mb-4 text-amber-400">Weekly Summary</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mono text-sm">
+                <div class="glass rounded-lg p-4">
+                    <div class="text-gray-400 mb-1">Total Classes</div>
+                    <div class="text-3xl font-bold text-blue-400">7</div>
+                </div>
+                <div class="glass rounded-lg p-4">
+                    <div class="text-gray-400 mb-1">Contact Hours</div>
+                    <div class="text-3xl font-bold text-green-400">14</div>
+                </div>
+                <div class="glass rounded-lg p-4">
+                    <div class="text-gray-400 mb-1">Free Days</div>
+                    <div class="text-3xl font-bold text-amber-400">1</div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        // Timetable data structure
+        const timetable = {
+            1: [ // Monday
+                { start: '13:00', end: '15:00', code: 'ECN 3115' }
+            ],
+            2: [ // Tuesday
+                { start: '11:00', end: '13:00', code: 'MAT 3601' }
+            ],
+            3: [ // Wednesday
+                { start: '10:00', end: '12:00', code: 'ECN 3311' },
+                { start: '11:00', end: '13:00', code: 'MAT 3601' }
+            ],
+            4: [], // Thursday - Free day
+            5: [ // Friday
+                { start: '10:00', end: '12:00', code: 'ECN 3115' },
+                { start: '15:00', end: '17:00', code: 'ECN 3311' }
+            ]
+        };
+
+        // Update clock and highlight current class
+        function updateTimeAndHighlight() {
+            const now = new Date();
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const seconds = String(now.getSeconds()).padStart(2, '0');
+            const currentTime = `${hours}:${minutes}:${seconds}`;
+            const currentDay = now.getDay(); // 0 = Sunday, 1 = Monday, etc.
+            
+            // Update clock display
+            document.getElementById('currentTime').textContent = currentTime;
+            
+            // Remove all highlights first
+            document.querySelectorAll('.time-slot').forEach(slot => {
+                slot.classList.remove('current-class', 'next-class');
+            });
+            
+            // Highlight today's day card
+            document.querySelectorAll('[id^="day-"]').forEach(day => {
+                day.classList.remove('today');
+            });
+            
+            const dayNames = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+            const todayElement = document.getElementById(`day-${dayNames[currentDay]}`);
+            if (todayElement) {
+                todayElement.classList.add('today');
+            }
+            
+            // Check if we're in a class or find next class
+            let currentClass = null;
+            let nextClass = null;
+            let statusText = '';
+            
+            if (currentDay >= 1 && currentDay <= 5) { // Monday to Friday
+                const todayClasses = timetable[currentDay];
+                const currentTimeNum = hours + ':' + minutes;
+                
+                for (let classInfo of todayClasses) {
+                    if (currentTimeNum >= classInfo.start && currentTimeNum < classInfo.end) {
+                        currentClass = classInfo;
+                        break;
+                    }
+                }
+                
+                if (currentClass) {
+                    // Highlight current class
+                    document.querySelectorAll('.time-slot').forEach(slot => {
+                        if (slot.dataset.day == currentDay && 
+                            slot.dataset.start === currentClass.start) {
+                            slot.classList.add('current-class');
+                        }
+                    });
+                    statusText = `🎓 Currently in class: ${currentClass.code}`;
+                } else {
+                    // Find next class
+                    for (let day = currentDay; day <= 5; day++) {
+                        const classes = timetable[day];
+                        for (let classInfo of classes) {
+                            if (day > currentDay || (day === currentDay && classInfo.start > currentTimeNum)) {
+                                nextClass = { ...classInfo, day };
+                                break;
+                            }
+                        }
+                        if (nextClass) break;
+                    }
+                    
+                    if (nextClass) {
+                        // Highlight next class
+                        document.querySelectorAll('.time-slot').forEach(slot => {
+                            if (slot.dataset.day == nextClass.day && 
+                                slot.dataset.start === nextClass.start) {
+                                slot.classList.add('next-class');
+                            }
+                        });
+                        
+                        const dayNames = ['', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
+                        const dayName = nextClass.day === currentDay ? 'today' : dayNames[nextClass.day];
+                        statusText = `📅 Next class: ${nextClass.code} on ${dayName} at ${nextClass.start}`;
+                    } else {
+                        statusText = '✨ No more classes this week - enjoy your weekend!';
+                    }
+                }
+            } else {
+                statusText = '🎉 It\'s the weekend - no classes!';
+            }
+            
+            document.getElementById('currentStatus').textContent = statusText;
+        }
+
+        // Initialize
+        updateTimeAndHighlight();
+        setInterval(updateTimeAndHighlight, 1000);
+
+        // Service Worker Registration for PWA
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js')
+                    .then(reg => console.log('Service Worker registered'))
+                    .catch(err => console.log('Service Worker registration failed'));
+            });
+        }
+    </script>
+
+</body>
+</html>
